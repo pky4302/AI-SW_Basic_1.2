@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 // 학습기록카드 컴포넌트
 function RecordCard(props) {
   return (
@@ -19,7 +21,11 @@ function RecordCard(props) {
           />
           </div>
         ) : (
-          <h2>{props.title}</h2>
+          <h2>
+            <Link to={`/records/${props.id}`}>
+              {props.title}
+            </Link>
+          </h2>
         )
       }
       

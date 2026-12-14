@@ -6,7 +6,11 @@ import RecordList from '../components/RecordList'
 import EmptyState from '../components/EmptyState'
 import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
-import { getRecords, createRecord } from '../lib/records'
+import { getRecords, 
+         createRecord,
+         deleteRecord, 
+         updateRecord,
+        } from '../lib/records'
 
 function HomePage() {
 
@@ -18,6 +22,9 @@ function HomePage() {
 
     //에러 상태관리
     const [error, setError] = useState('')
+
+    //중복등록방지
+    const [submitting, setSubmitting] = useState(false)
 
     //학습기록 수정 상태관리
     const [editingId, setEditingId] = useState(null)
@@ -76,7 +83,8 @@ function HomePage() {
             }
 
             setTitleError('')
-
+            
+            setSubmitting(true)
             try {
                 setSubmitError('')
                 const savedRecord = await createRecord({
@@ -90,20 +98,32 @@ function HomePage() {
             catch (error) {
                 setSubmitError('학습 기록 등록에 실패했습니다.')
             }
+            finally {
+                setSubmitting(false)
+            }
 
             //입력창 초기화
             setNewTitle('')
             setNewSubject('')
             setNewDate('')
+            setTitleError('')
     }
 
     //기록삭제
-    function deleteRecord(id) {
-        setRecords(records.filter((record) => record.id !== id))
+    async function handleDeleteRecord(id) {
+
+        try {
+            await deleteRecord(id)
+
+            setRecords(records.filter((record) => record.id !== id))
+        }
+        catch (error) {
+            setSubmitError('학습 기록 삭제에 실패했습니다.')
+        }
     }
 
     //기록수정
-    function startEdit(id, title, subject) {
+    async function startEdit(id, title, subject) {
         setEditingId(id)
         setEditTitle(title)
         setEditSubject(subject)
@@ -111,29 +131,36 @@ function HomePage() {
     }
 
     //기록저장
-    function saveEdit(id) {
+    async function saveEdit(id) {
         if (editTitle.trim() === "") {
             setEditTitleError('수정할 학습 제목을 입력해 주세요.')
             return
         }
 
         setEditTitleError('')
-
+        
+        try {
+            const updatedRecord = await updateRecord (id, {
+                title: editTitle,
+                subject: editSubject
+            })
+        
         setRecords(
             records.map((record) =>
             record.id === id
-                ? {
-                    ...record, 
-                    title: editTitle.trim(),
-                    subject: editSubject.trim() || '기타'
-                }
-                : record  
+                ? updatedRecord : record
             )
-        )
+          )
+          
+        }
+        catch (error) {
+            setSubmitError('학습 기록 수정에 실패했습니다.')
+        }
 
         setEditingId(null)
         setEditTitle('')
         setEditSubject('')
+        setEditTitleError('')
     }
 
     //수정취소
@@ -201,7 +228,7 @@ function HomePage() {
             ) : (
                 <RecordList
                 records={filteredRecords}
-                onDelete={deleteRecord}
+                onDelete={handleDeleteRecord}
                 onEdit={startEdit}
                 editingId={editingId}
                 editTitle={editTitle}
@@ -212,6 +239,7 @@ function HomePage() {
                 onSubjectChange={setEditSubject}
                 onSave={saveEdit}
                 onCancel={cancelEdit}
+                submitting={submitting}
                 />
                 )
             }

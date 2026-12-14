@@ -29,10 +29,12 @@ function RecordForm(props) {
 
       <p>입력 중인 제목: {props.newTitle}</p>
 
-      <button onClick={props.onSubmit}>
-        기록추가
+      <button 
+        onClick={props.onSubmit}
+        disabled={props.submitting}
+      >
+        {props.submitting ? '저장 중...' : '기록추가'}
       </button>
-
     </div>
   )
 }
