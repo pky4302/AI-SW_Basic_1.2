@@ -6,8 +6,9 @@ vercel 배포: https://my-study-efegc8fay-park-05b6.vercel.app/
 ```
 < 웹서비스 내용 >
 
-내가 어떤 학습을 했는지 간단하게 기록을 할 수 있는 웹서비스 입니다.
-기록을 작성하고 저장하고 조회하고 수정하고 삭제할 수 있습니다.
+학습 기록을 하는 웹서비스이다.
+학습 제목, 학습 과목, 날짜를 입력 후 저장할 수 있습니다.
+기록에 대해 조회 저장 수정 삭제할 수 있습니다.
 
 ```
 
@@ -50,7 +51,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
 
 < 페이지 >
 
-1. 홈 페이지 (/)
+1. 홈 페이지 (/) - 홈은 조회 저장 수정 삭제 모두 가능하도록 만든 공간임.
 2. 기록등록 페이지 (/record/new)
 3. 기록상세 페이지 (/record/{id})
 4. 기록수정 페이지 (/record/{id}/edit)
@@ -68,7 +69,8 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
 
 1. 깊은 props 활용 학습을 위해서 홈(/)페이지를 CRUD 관련 컨포넌트의 부모로 활용하여, props를 계속 자식으로 내보내는 실습을 함.
 
-2. 그 외 상세조회, 수정화면, 등록화면의 경우는 홈페이지를 부모로 삼지 않고 hooks에서 상태관리한 것을 받아오는 방법으로 구현함.
+2. 그 외 기록상세페이지, 기록수정페이지, 기록등록페이지의 경우는 홈페이지를 부모로 삼지 않고 hooks에서 상태관리한 것을 받아오는
+   방법으로 구현함.
 
 3. useState를 활용한 상태관리
 
@@ -83,8 +85,16 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
 
   supabase에서 생성한 project에 학습 기록 데이터를 담을 table을 정의 생성 하고 이 데이터를 프론트에서 주고 받기 위해
   .env 환경변수 파일에 해당 supabase 프로젝트의 url과 API 키를 설정 후 supabase에 연결할 수 있도록 createClient()를 통해
-  변수를 .env에서 받아와 적용한다.  
-   
+  통신 객체를 .env에서 받아와 만들어 준다. 만들어진 supabase 통신 객체를 통해 CRUD 구현을 할 수 있고,
+  lib 폴더에 records.js 에 CRUD 함수를 정의해 둔다.
+
+    getRecods() 조회
+    getRecordById(기록id) 상세조회
+    createRecord(기록배열) 입력
+    updateRecord(기록id, 기록배열) 수정
+    deleteRecord(기록id) 삭제
+
+  supabase에 연결되어 있다면 호출하여 활용.
 
 ```
 
@@ -94,8 +104,15 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
 
 1.홈 (/) 에서 상태 관리하기
 
-  1-1.기록추가
+  홈이 CRUD의 부모로 삼고 있어 HomePage() 함수에서 상태변수를 정의하고 관리한다.
 
+  1-1.기록추가(저장)
+      함수에 addRecord()를 정의한다. 여기서 쓰는 상태는 새로운 제목(newTitle)과 새로운 과목(newSubject), 새로운 날짜(newDate) 이다.
+      supabase에서 저장 메서드 createRecord()를 비동기로 저장이 시작부터 끝까지 이루어지도록 하는 데 이때 메서드에 들어가는 매개변수는
+      
+      
+      
+      
       
 
   
