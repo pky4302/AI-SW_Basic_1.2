@@ -13,7 +13,7 @@ function RecordDetailPage() {
     const { record, loading, error } = useRecord(id)
 
     if (loading) {
-        return <Loading />
+        return <Loading message="상세데이터를 불러오는 중입니다." />
     }
 
     if (error) {
@@ -21,7 +21,7 @@ function RecordDetailPage() {
     }
 
     return (
-        <div>
+        <div className="record-card">
             <h1>학습 기록 상세</h1>
             
             <h2>{record.title}</h2>

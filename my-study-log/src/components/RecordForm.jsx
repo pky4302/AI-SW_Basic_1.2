@@ -1,7 +1,7 @@
 //기록입력 컴포넌트
 function RecordForm(props) {
   return (
-    <div>
+    <div className="form-area">
 
       <input
         type="text"

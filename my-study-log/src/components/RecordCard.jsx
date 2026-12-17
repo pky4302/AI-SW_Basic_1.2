@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 // 학습기록카드 컴포넌트
 function RecordCard(props) {
   return (
-    <div>
+    <div className="record-card">
       {props.editingId === props.id ? (
         <div>
         <input

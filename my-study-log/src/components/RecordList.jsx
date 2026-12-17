@@ -3,7 +3,7 @@ import RecordCard from "./RecordCard"
 //기록 컴포넌트
 function RecordList(props) {
   return (
-    <>
+    <div className="record-list" >
       {props.records.map((record) => (
         <RecordCard
           key={record.id}
@@ -24,7 +24,7 @@ function RecordList(props) {
           onCancel={props.onCancel}
         />
       ))}
-    </>
+    </div>
   )
 }
 

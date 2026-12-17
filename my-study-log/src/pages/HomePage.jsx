@@ -68,7 +68,7 @@ function HomePage() {
 
     //supabase 조회 실패시
     if (loading) {
-        return <Loading />
+        return <Loading message="데이터를 불러오는 중입니다." />
     }
 
     if (error) {
@@ -224,7 +224,7 @@ function HomePage() {
             {submitError && <ErrorState message={submitError} />}
 
             {records.length === 0 ? (
-                <EmptyState />
+                <EmptyState message='아직 등록된 학습 기록이 없습니다.' />
             ) : (
                 <RecordList
                 records={filteredRecords}

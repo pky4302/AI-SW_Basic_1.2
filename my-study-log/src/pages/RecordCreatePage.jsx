@@ -47,7 +47,7 @@ function RecordCreatePage() {
 }
 
     return (
-        <div>
+        <div className='form-area'>
             <h1>학습 기록 등록</h1>
             
             <input

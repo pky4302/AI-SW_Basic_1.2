@@ -1,7 +1,7 @@
 //검색 컴포넌트
 function SearchBar(props) {
   return (
-    <div>
+    <div className="search-area">
       <input
         type="text"
         value={props.searchTerm}

@@ -13,7 +13,7 @@ function App() {
   return (
     <>
       <Navigation />
-      
+      <main>
       <Routes>
         <Route path="/" element={<HomePage />}/>
         <Route path="/records/:id" element={<RecordDetailPage />} />
@@ -21,6 +21,7 @@ function App() {
         <Route path="/records/:id/edit" element={<RecordEditPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </main>
     </>
   )
 }

@@ -12,6 +12,9 @@ function RecordEditPage() {
   const [editSubject, setEditSubject] = useState('')
   const [editDate, setEditDate] = useState('')
 
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
   const { id } = useParams()
 
   //hooks
@@ -28,7 +31,7 @@ function RecordEditPage() {
   }, [record])
 
   if (loading) {
-    return <Loading />
+    return <Loading message="수정할 데이터를 불러오는 중입니다." />
   }
 
   if (error) {
@@ -36,6 +39,22 @@ function RecordEditPage() {
   }
 
   async function handleUpdate() {
+    if (!editTitle.trim()) {
+      setSubmitError('학습 제목을 입력해 주세요.')
+      return
+    }
+    if (!editSubject.trim()) {
+      setSubmitError('학습 과목을 입력해 주세요.')
+      return
+    }
+    if (!editDate) {
+      setSubmitError('학습 날짜를 선택해 주세요.')
+      return
+    }
+
+    setSubmitting(true)
+    setSubmitError('')
+
     try {
       await updateRecord(id, {
         title: editTitle,
@@ -49,6 +68,9 @@ function RecordEditPage() {
     catch (error) {
       setError('학습 기록 수정에 실패했습니다.')
     }
+    finally {
+      setSubmitting(false)
+    }
 
   }
 
@@ -56,7 +78,7 @@ function RecordEditPage() {
 
 
   return (
-    <div>
+    <div className='form-area'>
       <h1>학습 기록 수정</h1>
 
       <input 
@@ -73,8 +95,19 @@ function RecordEditPage() {
         placeholder="학습 과목을 입력하세요"
       />
 
-      <button onClick={handleUpdate}>
-        수정 저장
+      <input
+        type="date"
+        value={editDate}
+        onChange={(event) => setEditDate(event.target.value)}
+      />
+
+      {submitError && <ErrorState message={submitError} />}
+
+      <button
+         onClick={handleUpdate}
+         disabled={submitting}
+      >
+        {submitting ? '저장 중...' : '수정 저장'}
       </button>
     </div>
   )
