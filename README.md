@@ -81,7 +81,11 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
   랜더링하는 방식이라면, REACT에서는 개발자가 상태만 관리하고 바뀐 부분에 대해서는 REACT가 기존 것과 바뀐 DOM을 직접
   찾아 해당 부분만 브라우저에 랜더링하도록 되어있다.
 
-4. supabase DB 저장소와 연결
+4. 상태 record 배열 및 records table 속성
+
+   id, title, subject, date, create_at
+
+5. supabase DB 저장소와 연결
 
   supabase에서 생성한 project에 학습 기록 데이터를 담을 table을 정의 생성 하고 이 데이터를 프론트에서 주고 받기 위해
   .env 환경변수 파일에 해당 supabase 프로젝트의 url과 API 키를 설정 후 supabase에 연결할 수 있도록 createClient()를 통해
@@ -108,7 +112,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
 
   1-1.기록추가(저장)
 
-      기록추가는 기록폼 컴포넌트에서 이루어진다. 기록폼은 홈의 자식이므로 홈에서 기록폼에 필요한 상태를 props로 전달한다.
+      기록추가는 기록폼 컴포넌트에서 이루어진다. 기록폼(RecordForm)은 홈의 자식이므로 홈에서 기록폼에 필요한 상태를 props로 전달한다.
       제목(newTitle)과 새로운 과목(newSubject), 새로운 날짜(newDate) 그리고 이들의 상태변경함수를 props로 전달한다.
       기록폼안에 있는 input 태그는 문자가 들어가는 이벤트 정보를 매개변수 삼아 작성되는 순간 문자를 하나씩 인식하여 value값을
       변경하도록 하는 태그 속성 onChange가 설정되어있어 문자가 바뀌는 매순간 value값이 바뀌도록한다. 이러한 것이 가능한 이유는,
@@ -119,19 +123,58 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
 
       기록폼의 버튼을 누르면 이 또한 props로 받은 기록추가 함수를 사용하게 되는 데 지금까지 바뀐 기록 내용 상태를 사용하게된다.
       부모에 addRecord()를 호출하게 되고 함수 내부에 creatRecord() 라는 supabase와 연동되어 있는 함수를 호출하여 상태변수를
-      적용하고 supabase에 저장을 하게 된다.  
-      
-      
-      
-      
+      적용하고 supabase에 저장을 하게 된다. createRecord()의 반환값(기록배열)을 변수에 담은 후, 홈 페이지 부모의 상태변경을 일
+      으켜 상태가 업데이트(마운트 아님)되면 기존 기록과 추가된 기록이 화면에 나타나도록 하기위해
+      setRecords([...records, savedRecord])을 추가.
+      [...records, savedRecord] => 기존 기록과 추가한 기록을 합쳐 새로운 배열을 만들겠다는 뜻.
+      이와같이 버튼을 누르면 부모에 함수가 호출되고 동시에 상태변경도 일어나 부모 컨포넌트가 재실행되고 최신화된 내용이 화면에 나오게 됨.
+      화면에 나오는 이유는 부모의 records라는 상태가 기록리스트 컴포넌트에서 props으로 받아져 사용되기 때문이다.
 
-      
-      
-      
-      
-      
 
-  
+   1-2.기록조회(마운트)
+
+       supabase table에 저장된 기록은 홈 페이지 화면에 들어왔을 때 나타나야한다. supabase에 저장된 값을 변수로 담은 후
+       상태변경함수에 적용하여 records를 업데이트하도록 하는 데 이를 첫 마운트가 일어날 때 즉 새로고침 하였을 때 포함하여
+       항상 최신 정보를 갱신할 수 있도록 해야한다. 그래서 useEffect() 를 사용하여 첫마운트 시 최신 정보를 조회할 수 있도록 만든다.
+       useEffect() 내부에 콜백함수 중 supabase 연동 조회 함수 getRecord()를 호출하고 반환값을 변수에 담은 후 상태변경함수에 적용하여
+       records의 상태를 변경하면 첫 마운트 (새로고침 포함)에서 화면에 최신 정보가 나타난다.
+                    
+      
+   1-3.RecordList 컴포넌트와 RecordCard 컴포넌트
+
+       해당 컴포넌트는 1-1, 1-2에서 상태변경된 records를 사용하여 내용을 보여주는 컴포넌트이다. RecordList는 부모에서 출발하는
+       컴포넌트로 자식 RecrodCard에서 상태변경 관리할 수 있는 props를 던져주는 컴포넌트이다. 즉 부모에 있는 함수, 상태를 props로 준다는 것.
+       RecordCard는 부모의 records 상태를 props로 받고 .map(records ...) 순회를 통해 카드 하나 하나의 양식을 독립적으로 만들어 준다.
+       
+       RecordCard는 처음 마운트 때 바뀐 상태변수를 props로 받아왔기에 기록카드화면에 그대로 반영이 된다.
+       기록카드에서 수정버튼을 눌러 내용을 수정할 수 있는 데, 수정 또한 부모로 부터 받은 props에 의해 구현된다.
+
+       수정버튼을 누르면, 상태변경이 일어난다. editingId라는 상태가 맨처음 빈값이였다가 버튼 onClick의 onEdit이라는 상태변경함수에 의해
+       editingId 상태를 현재 해당하는 기록카드의 id값으로 바뀌면 부모 상태가 바뀌고 다시 부모 컴포넌트가 재실행된다. 새로 나타난 editingId
+       와 현 기록카드 id가 같다면 수정 input 태그가 나타나고 저장 버튼과 취소 버튼이 뜨도록 재랜더링된다. 수정 버튼을 누르면 맨처음 수정할
+       내용이 보이는 이유는, 수정버튼 onClick의 onEdit() 상태변경함수의 매개변수가 현 기록카드의 제목과 과목을 props로 받고 그것을 다시
+       onEdit() 상태변경함수로 editTitle, editSubject로 상태를 바꾼 후 부모 컨포넌트가 재실행되면서 input의 value에 적용되었기 때문임.
+
+       후, 수정 input 태그는 onChange()에 의해 1-1 방식과 동일한 원리로 value값을 상태 변경으로 조작 후 변경된 상태를 토대로
+       저장 버튼에 있는 onClick에 onSave 함수를 실행 시켜 수정 저장한다.
+
+       1-3-1.수정 저장
+
+             수정 저장 버튼을 누르면 부모의 saveEdit(id)이 호출됨, supabase table에서 어떤 행을 수정할 지 알아야하니 현 기록카드의 id가
+             매개변수로 들어가 적용됨. 함수 내부에 supabase 연동 수정 함수 updateRecord()를 콜백하고 기록카드에서 상태변경된 input value
+             의 값이 부모 재실행으로 저장되어 있을 것이니 매개변수에 적용하여 table을 수정한다.
+             마지막으로 수정된 것이 마운트가 아닌 상태 변경으로 화면에 보이기 위해,  기존 records 상태에서 .map으로 순회하여 현 수정한
+             기록카드와 id가 같으면 수정된 기록카드를 보이도록 함.
+             
+       1-3-2.삭제
+
+             1-3-1 수정 저장과 같이 RecordCard에 삭제버튼을 누르면 onClick에 onDelete() 가 호출된다.
+             onDelete() props는 부모에 handleDeleteRecord() 이고 내부에 콜백으로 supabase 연동 삭제 함수 deleteRecord()가 작동된다.
+             해당 id로 table에서 찾아 제거하고, records의 상태변경을 통해 삭제된 것을 보여주어야한다. 그러기 위해 상태변경함수에
+             records.filter()로 삭제된 id가 아닌 것만 보이도록 상태변경하여 화면에 보이도록 함.
+
+
+
 
 
 ```
