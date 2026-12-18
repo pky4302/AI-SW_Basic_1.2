@@ -13,7 +13,7 @@ vercel 배포: https://my-study-efegc8fay-park-05b6.vercel.app/
 ```
 
 ```
-< REACT 시작 및 Vite 활용>
+< REACT 시작 및 Vite 이해>
 
 REACT는 웹 개발 시 상태관리를 체계적이고 효율적으로 하기 위해 개발자들이 만들어 놓은 웹 개발 라이브러리 프래임워크 이다.
 Node.js를 설치하고 npm을 통해 REACT 기반 프래임워크로 프로젝트를 만들 수 있다.
@@ -134,8 +134,8 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
    1-2.기록조회(마운트)
 
        supabase table에 저장된 기록은 홈 페이지 화면에 들어왔을 때 나타나야한다. supabase에 저장된 값을 변수로 담은 후
-       상태변경함수에 적용하여 records를 업데이트하도록 하는 데 이를 첫 마운트가 일어날 때 즉 새로고침 하였을 때 포함하여
-       항상 최신 정보를 갱신할 수 있도록 해야한다. 그래서 useEffect() 를 사용하여 첫마운트 시 최신 정보를 조회할 수 있도록 만든다.
+       상태변경함수에 적용하여 records를 업데이트하도록 하는 데 이는 첫 마운트가 일어날 때 또는 새로고침 하였을 때 포함하여
+       항상 최신 정보를 갱신할 수 있어야한다. 그래서 useEffect() 를 사용하여 첫마운트 호출시점을 명확히 지정하여 조회하도록 한다.
        useEffect() 내부에 콜백함수 중 supabase 연동 조회 함수 getRecord()를 호출하고 반환값을 변수에 담은 후 상태변경함수에 적용하여
        records의 상태를 변경하면 첫 마운트 (새로고침 포함)에서 화면에 최신 정보가 나타난다.
                     
@@ -172,6 +172,29 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
              onDelete() props는 부모에 handleDeleteRecord() 이고 내부에 콜백으로 supabase 연동 삭제 함수 deleteRecord()가 작동된다.
              해당 id로 table에서 찾아 제거하고, records의 상태변경을 통해 삭제된 것을 보여주어야한다. 그러기 위해 상태변경함수에
              records.filter()로 삭제된 id가 아닌 것만 보이도록 상태변경하여 화면에 보이도록 함.
+
+
+
+2. hooks를 활용한 페이지 관리
+
+   상세조회 페이지, 수정페이지는 처음 접속했을 때, 값을 supabase에서 조회하여 화면에 나타나야 한다.
+   1-2의 조회처럼 useEffect()를 사용하되 의존성 배열에 id를 넣어 id가 바뀌면 컴포넌트를 다시 실행하고
+   supabase에서 조회 작업을 거쳐 값을 보여준다. useRecord() 라는 JS 함수로 export하고
+   반환값으로 return { record, loading, error} 상태변경 값을 준다.
+
+   상세페이지에서는  const { record, loading, error } = useRecord(id) 식으로 상태를 불러와 record 상태에서 제목, 과목, 날짜를
+   추출하여 화면에 보여준다.
+
+   수정페이지에서는 const { record, loading, error } = useRecord(id) 식으로 상태를 불러오고
+   수정할 내용이 먼저 나와야하기 때문에 record가 있다면 값을 editTitle, editSubject, editDate의 상태로 변경 후, 수정페이지 컴포넌트
+   return 에 input 태그 value 속성 설정과 맞게 하여 화면에 나타나게 한다.
+   후 handleUpdate() 를 적용한 저장 버튼을 누르면 함수에 supabase 연동 수정 updateRecord() 가 콜백되어 table 수정이 일어난다.
+   추가로 navigate() 를 사용해 수정이 끝나면 다시 상세화면으로 넘어가도록 함. 그러면 상세페이지에서는 다시 useEffect()에 의해
+   supabase에 최신 정보를 조회하게 된다.
+   
+
+3. 
+   
 
 
 
