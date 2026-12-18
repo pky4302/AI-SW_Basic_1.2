@@ -150,7 +150,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
        기록카드에서 수정버튼을 눌러 내용을 수정할 수 있는 데, 수정 또한 부모로 부터 받은 props에 의해 구현된다.
 
        수정버튼을 누르면, 상태변경이 일어난다. editingId라는 상태가 맨처음 빈값이였다가 버튼 onClick의 onEdit이라는 상태변경함수에 의해
-       editingId 상태를 현재 해당하는 기록카드의 id값으로 바뀌면 부모 상태가 바뀌고 다시 부모 컴포넌트가 재실행된다. 새로 나타난 editingId
+       editingId 상태를 현재 해당하는 기록카드의 id값으로 바뀌면 부모상태가 바뀌고 다시 부모 컴포넌트가 재실행된다. 새로 나타난 editingId
        와 현 기록카드 id가 같다면 수정 input 태그가 나타나고 저장 버튼과 취소 버튼이 뜨도록 재랜더링된다. 수정 버튼을 누르면 맨처음 수정할
        내용이 보이는 이유는, 수정버튼 onClick의 onEdit() 상태변경함수의 매개변수가 현 기록카드의 제목과 과목을 props로 받고 그것을 다시
        onEdit() 상태변경함수로 editTitle, editSubject로 상태를 바꾼 후 부모 컨포넌트가 재실행되면서 input의 value에 적용되었기 때문임.
@@ -161,7 +161,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
        1-3-1.수정 저장
 
              수정 저장 버튼을 누르면 부모의 saveEdit(id)이 호출됨, supabase table에서 어떤 행을 수정할 지 알아야하니 현 기록카드의 id가
-             매개변수로 들어가 적용됨. 함수 내부에 supabase 연동 수정 함수 updateRecord()를 콜백하고 기록카드에서 상태변경된 input value
+             매개변수로 들어가 적용됨. 함수 내부에 supabase연동 수정 함수 updateRecord()를 콜백하고 기록카드에서 상태변경된 input value
              의 값이 부모 재실행으로 저장되어 있을 것이니 매개변수에 적용하여 table을 수정한다.
              마지막으로 수정된 것이 마운트가 아닌 상태 변경으로 화면에 보이기 위해,  기존 records 상태에서 .map으로 순회하여 현 수정한
              기록카드와 id가 같으면 수정된 기록카드를 보이도록 함.
@@ -173,6 +173,18 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
              해당 id로 table에서 찾아 제거하고, records의 상태변경을 통해 삭제된 것을 보여주어야한다. 그러기 위해 상태변경함수에
              records.filter()로 삭제된 id가 아닌 것만 보이도록 상태변경하여 화면에 보이도록 함.
 
+
+   1-4.검색바와 records
+
+       searchTerm 상태변수를 사용한다. 맨처음 마운트되었을 때 상태변경되는 records를 .sort() 를 통해 날짜 순으로 배열 정렬 후,
+       이것을 다시 검색 시 기록의 제목과 과목 명칭이 검색어에 포함되는 기록만 걸러내도록 .filter() 를 사용.
+       검색어가 제목 또는 과목에 포함되어 있으면 true 아니면 false 를 반환하여 true인 것만 records에 속하도록 한다.
+
+       searchTerm가 검색바 컴포넌트의 input 에서 상태변경이 일어나면, 부모에서 상태가 변하고, 홈이 재실행되면서 .filter() 가
+       호출되어 searchTerm 상태를 통해 true 또는 false를 판단하여 ture인 것만 배열에 걸러지고 RecordCard에서
+       records={filteredRecords} props 전달을 통해 검색어에 포함되는 기록카드가 화면에 보여지게 된다.
+       평상시 검색어가 빈 값의 경우 항상 참이므로 모든 기록이 카드에 보여지게 된다.
+          
 
 
 2. hooks를 활용한 페이지 관리
@@ -193,7 +205,13 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
    supabase에 최신 정보를 조회하게 된다.
    
 
-3. 
+3. 그 외 컴포넌트
+
+   1. 
+
+      
+
+      
    
 
 
