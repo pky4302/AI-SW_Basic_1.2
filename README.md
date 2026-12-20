@@ -129,6 +129,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
       [...records, savedRecord] => 기존 기록과 추가한 기록을 합쳐 새로운 배열을 만들겠다는 뜻.
       이와같이 버튼을 누르면 부모에 함수가 호출되고 동시에 상태변경도 일어나 부모 컨포넌트가 재실행되고 최신화된 내용이 화면에 나오게 됨.
       화면에 나오는 이유는 부모의 records라는 상태가 기록리스트 컴포넌트에서 props으로 받아져 사용되기 때문이다.
+      (해당 프로젝트에서 records 상태는 필터를 적용하여 'filteredRecords'라는 변수로 담아 props로 내보냄.) 
 
 
    1-2.기록조회(마운트)
@@ -141,9 +142,10 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
                     
       
    1-3.RecordList 컴포넌트와 RecordCard 컴포넌트
+       (해당 프로젝트에서 records 상태는 필터를 적용하여 'filteredRecords'라는 변수로 담아 props로 내보냄.)
 
        해당 컴포넌트는 1-1, 1-2에서 상태변경된 records를 사용하여 내용을 보여주는 컴포넌트이다. RecordList는 부모에서 출발하는
-       컴포넌트로 자식 RecrodCard에서 상태변경 관리할 수 있는 props를 던져주는 컴포넌트이다. 즉 부모에 있는 함수, 상태를 props로 준다는 것.
+       컴포넌트로 자식 RecrodCard에서 상태변경 관리할 수 있는 props를 던져주는 컴포넌트이다. 즉 부모에 있는 함수, 상태를 자식에게 준다는 것.
        RecordCard는 부모의 records 상태를 props로 받고 .map(records ...) 순회를 통해 카드 하나 하나의 양식을 독립적으로 만들어 준다.
        
        RecordCard는 처음 마운트 때 바뀐 상태변수를 props로 받아왔기에 기록카드화면에 그대로 반영이 된다.
@@ -187,7 +189,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
           
 
 
-2. hooks를 활용한 페이지 관리
+2. hooks를 활용한 기록추가페이지와 기록수정페이지 구현
 
    상세조회 페이지, 수정페이지는 처음 접속했을 때, 값을 supabase에서 조회하여 화면에 나타나야 한다.
    1-2의 조회처럼 useEffect()를 사용하되 의존성 배열에 id를 넣어 id가 바뀌면 컴포넌트를 다시 실행하고
@@ -198,24 +200,82 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
    추출하여 화면에 보여준다.
 
    수정페이지에서는 const { record, loading, error } = useRecord(id) 식으로 상태를 불러오고
-   수정할 내용이 먼저 나와야하기 때문에 record가 있다면 값을 editTitle, editSubject, editDate의 상태로 변경 후, 수정페이지 컴포넌트
-   return 에 input 태그 value 속성 설정과 맞게 하여 화면에 나타나게 한다.
+   수정할 내용이 먼저 나와야하기 때문에 record가 있다면 값을 useEffect에서 
+   editTitle, editSubject, editDate의 상태로 변경 후, 수정페이지 컴포넌트
+   return 에 input 태그 value 속성 명칭과 똑같이 하여 화면에 나타나게 한다.
    후 handleUpdate() 를 적용한 저장 버튼을 누르면 함수에 supabase 연동 수정 updateRecord() 가 콜백되어 table 수정이 일어난다.
    추가로 navigate() 를 사용해 수정이 끝나면 다시 상세화면으로 넘어가도록 함. 그러면 상세페이지에서는 다시 useEffect()에 의해
    supabase에 최신 정보를 조회하게 된다.
    
 
-3. 그 외 컴포넌트
+3. 그 외 컴포넌트와 페이지
 
-   1. 
+   3-1.기록추가페이지
 
-      
+       부모 자식 간 관계없이 페이지 자신 하나만 존재함. supabase 연동 입력함수 createRecord()를 호출하되, 매개변수 기록 배열의
+       요소값은 페이지 함수 return의 input 태그 value 속성의 상태변경에 따라 함수 재실행으로 적용되어 입력함수가 실행된다.
 
-      
+   3-2.EmptyState 
+         
+       홈페이지에서 records의 배열 요소 수가 0개이면 RecordList가 실행되지 않고 빈화면 props로 메시지가 담긴 화면을 띄움.
+
+   3-3.Loading
+
+       loading이라는 bool값 상태를 활용하여 예로 DB에서 작업이 끝나면 false, 끝나지 않으면 true로 주어 if문에서 컴포넌트를 작동시킴.
+
+   3-4.ErrorState
+
+       db 작업 중 오류가 catch되었을 때 error 라는 메시지 상태를 변화시켜 if문에서 메시지가 존재하면 컴포넌트를 실행할 수 있도록 함.
+
+```
+
+```
+
+4. supabase RLS 설정
+
+   조회, 수정, 삭제, 입력 모두 anon(로그인 구현이 없기 때문) 모든 방문자에게 회원별 권한 구분없이 CRUD 권한 제공
+
+   SELECT => USING(true)
+   INSERT => WITH CHECK(true)
+   UPDATE => USING(true) + WITH CHECK(true)
+   DELETE => USING(true)
+
+4. Vercel 배포와 supabase 환경변수 
+
+   배포는 Vercel이 직접한다. 내 컴퓨터의 프로젝트 폴더를 빌드하고 빌드된 파일을 배포하여 사용자 브라우저에 실행되도록 한다.
+   빌드라는 것은, 브라우저에서 실행할 수 있도록 정제된 상태의 결과물로 만드는 작업이다.
+   React 프로젝트의 경우 로컬 개발환경에서 브라우저로 실행하기 위해서 Vite 웹서버를 활용했다. 하지만 배포가 되었을 땐 더 이상 
+   Vite를 사용하지 않는다. 대신 Vite의 작업을 빌드를 통해 결과물을 dist폴더에 저장하고 dist폴더를 배포하면 사용자 브라우저에서
+   실행되도록하는 과정을 거치게 된다.
+
+   개발 서버 실행 시에는 Vite를 사용하여 .env에 있는 supabase 환경변수 Vite_~를 읽어들여 supabaseUrl과 supabasekey 변수를 만들어
+   supabase 통신 객체를 만들 수 있었다면, 배포를 위한 빌드에서는 Vite가 Vercel에 등록한 .env 또는 프로젝트 폴더에 있는 .env를 읽고
+   supabaseUrl과 supabasekey 에 들어갈 환경변수의 실제값을 가져와 해당 React코드를 브라우저 실행 가능한 배포 형태로 변환하여 dist폴더에
+   저장하는 과정으로 이루어진다.
    
 
+   
+                           프로젝트 폴더 .env 또는 Vercel에 등록된 .env => 
+                                             VITE_SUPABASE_URL=Supabase 프로젝트 주소
+                                             VITE_SUPABASE_ANON_KEY=Supabase 공개 키
+                           
+                           VITE_: Vite는 기본적으로 VITE_ 로 시작하는 환경변수만 브라우저 코드에 노출한다.
 
+  
+                 
+   Vercel CLI로 내 컴퓨터에서 vercel 명령어를 사용하여 배포할 수 있는 환경에서 작업 이루어짐.
+   내 컴퓨터 React 프로젝트 파일을 Vercel에 전달하고 배포요청 => Vercel 서버에 프로젝트 빌드 및 배포
 
+   1. npm install -g vercel          => Vercel CLI 설치
+   2. vercel login                   => Vercel 로그인
+   3. vercel --prod                  => 배포
 
+   Vercel이 직접 빌드 실행함
+   1. 프로젝트 코드를 Vercel에 업로드
+   2. Vercel이 빌드 명령어 npm run build 실행
+   3. Vite가 빌드를 수행 후 dis 폴더 만듦
+   4. Vercel이 dist 폴더의 파일을 배포
 
+   
+   
 ```
