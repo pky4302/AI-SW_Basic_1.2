@@ -240,7 +240,7 @@ REACT 기반 프로젝트 만들기 명령어 => npm create vite@latest my-study
    UPDATE => USING(true) + WITH CHECK(true)
    DELETE => USING(true)
 
-4. Vercel 배포와 supabase 환경변수 
+5. Vercel 배포와 supabase 환경변수 
 
    배포는 Vercel이 직접한다. 내 컴퓨터의 프로젝트 폴더를 빌드하고 빌드된 파일을 배포하여 사용자 브라우저에 실행되도록 한다.
    빌드라는 것은, 브라우저에서 실행할 수 있도록 정제된 상태의 결과물로 만드는 작업이다.
